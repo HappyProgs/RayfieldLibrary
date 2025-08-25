@@ -742,7 +742,7 @@ Rayfield.DisplayOrder = 100
 LoadingFrame.Version.Text = Release
 
 -- Thanks to Latte Softworks for the Lucide integration for Roblox
-local Icons = useStudio and require(script.Parent.icons) or loadWithTimeout('https://raw.githubusercontent.com/SiriusSoftwareLtd/Rayfield/refs/heads/main/icons.lua')
+-- local Icons = useStudio and require(script.Parent.icons) or loadWithTimeout('https://raw.githubusercontent.com/SiriusSoftwareLtd/Rayfield/refs/heads/main/icons.lua')
 -- Variables
 
 local CFileName = nil
@@ -799,49 +799,6 @@ local function ChangeTheme(Theme)
 			end
 		end
 	end
-end
-
-local function getIcon(name : string): {id: number, imageRectSize: Vector2, imageRectOffset: Vector2}
-	if not Icons then
-		warn("Lucide Icons: Cannot use icons as icons library is not loaded")
-		return
-	end
-	name = string.match(string.lower(name), "^%s*(.*)%s*$") :: string
-	local sizedicons = Icons['48px']
-	local r = sizedicons[name]
-	if not r then
-		error(`Lucide Icons: Failed to find icon by the name of "{name}"`, 2)
-	end
-
-	local rirs = r[2]
-	local riro = r[3]
-
-	if type(r[1]) ~= "number" or type(rirs) ~= "table" or type(riro) ~= "table" then
-		error("Lucide Icons: Internal error: Invalid auto-generated asset entry")
-	end
-
-	local irs = Vector2.new(rirs[1], rirs[2])
-	local iro = Vector2.new(riro[1], riro[2])
-
-	local asset = {
-		id = r[1],
-		imageRectSize = irs,
-		imageRectOffset = iro,
-	}
-
-	return asset
-end
--- Converts ID to asset URI. Returns rbxassetid://0 if ID is not a number
-local function getAssetUri(id: any): string
-	local assetUri = "rbxassetid://0" -- Default to empty image
-	if type(id) == "number" then
-		assetUri = "rbxassetid://" .. id
-	elseif type(id) == "string" and not Icons then
-		warn("Rayfield | Cannot use Lucide icons as icons library is not loaded")
-	else
-		warn("Rayfield | The icon argument must either be an icon ID (number) or a Lucide icon name (string)")
-	end
-	return assetUri
 end
 
 local function makeDraggable(object, dragObject, enableTaptic, tapticOffset)
@@ -1029,15 +986,11 @@ function RayfieldLibrary:Notify(data) -- action e.g open messages
 		if data.Image then
 			if typeof(data.Image) == 'string' and Icons then
 				local asset = getIcon(data.Image)
-
-				newNotification.Icon.Image = 'rbxassetid://'..asset.id
 				newNotification.Icon.ImageRectOffset = asset.imageRectOffset
 				newNotification.Icon.ImageRectSize = asset.imageRectSize
 			else
-				newNotification.Icon.Image = getAssetUri(data.Image)
 			end
 		else
-			newNotification.Icon.Image = "rbxassetid://" .. 0
 		end
 
 		-- Set initial transparency values
@@ -1644,7 +1597,6 @@ function RayfieldLibrary:CreateWindow(Settings)
 				Topbar.Icon.ImageRectOffset = asset.imageRectOffset
 				Topbar.Icon.ImageRectSize = asset.imageRectSize
 			else
-				Topbar.Icon.Image = getAssetUri(Settings.Icon)
 			end
 		else
 			Topbar.Icon.Image = "rbxassetid://" .. 0
@@ -1993,7 +1945,6 @@ function RayfieldLibrary:CreateWindow(Settings)
 				TabButton.Image.ImageRectOffset = asset.imageRectOffset
 				TabButton.Image.ImageRectSize = asset.imageRectSize
 			else
-				TabButton.Image.Image = getAssetUri(Image)
 			end
 
 			TabButton.Title.AnchorPoint = Vector2.new(0, 0.5)
@@ -2484,7 +2435,6 @@ function RayfieldLibrary:CreateWindow(Settings)
 					Label.Icon.ImageRectOffset = asset.imageRectOffset
 					Label.Icon.ImageRectSize = asset.imageRectSize
 				else
-					Label.Icon.Image = getAssetUri(Icon)
 				end
 			else
 				Label.Icon.Image = "rbxassetid://" .. 0
@@ -2502,7 +2452,6 @@ function RayfieldLibrary:CreateWindow(Settings)
 						Label.Icon.ImageRectOffset = asset.imageRectOffset
 						Label.Icon.ImageRectSize = asset.imageRectSize
 					else
-						Label.Icon.Image = getAssetUri(Icon)
 					end
 				else
 					Label.Icon.Image = "rbxassetid://" .. 0
@@ -2541,7 +2490,6 @@ function RayfieldLibrary:CreateWindow(Settings)
 							Label.Icon.ImageRectOffset = asset.imageRectOffset
 							Label.Icon.ImageRectSize = asset.imageRectSize
 						else
-							Label.Icon.Image = getAssetUri(Icon)
 						end
 					else
 						Label.Icon.Image = "rbxassetid://" .. 0
